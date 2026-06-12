@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>DishLens AR — Smart Restaurant Menu</title>
+  <meta name="description" content="A browser-based AR smart menu prototype for restaurants." />
+  <meta name="theme-color" content="#111827" />
+  <link rel="preconnect" href="https://unpkg.com" crossorigin>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero">
+      <nav class="topbar" aria-label="Main navigation">
+        <div class="brand">
+          <span class="brand-mark">DL</span>
+          <span>
+            <strong>DishLens AR</strong>
+            <small>Smart visual menu</small>
+          </span>
+        </div>
+        <a class="ghost-link" href="#how-it-works">How it works</a>
+      </nav>
+
+      <section class="hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow">Browser based • No app install</span>
+          <h1>Scan, preview, understand, and order with confidence.</h1>
+          <p>
+            A smart AR menu prototype showing portion size, spice level, calories,
+            ingredients, allergy warnings, and pairing suggestions.
+          </p>
+          <div class="hero-actions">
+            <a href="#menu" class="primary-btn">Explore menu</a>
+            <button class="secondary-btn" id="openProfileBtn" type="button">Set allergy profile</button>
+          </div>
+        </div>
+
+        <div class="hero-card" aria-label="Featured dish preview">
+          <div class="phone-mock">
+            <div class="phone-notch"></div>
+            <model-viewer
+              id="heroModel"
+              src="assets/models/butter-paneer.glb"
+              camera-controls
+              auto-rotate
+              shadow-intensity="1"
+              exposure="1.1"
+              ar
+              ar-modes="webxr scene-viewer quick-look"
+              interaction-prompt="auto"
+              alt="3D preview of butter paneer dish">
+              <button slot="ar-button" class="ar-cta">View in AR</button>
+            </model-viewer>
+            <div class="floating-chip top">Medium spice</div>
+            <div class="floating-chip bottom">Serves 1–2</div>
+          </div>
+        </div>
+      </section>
+    </header>
+
+    <main>
+      <section class="notice-card">
+        <div>
+          <strong>Mobile testing note</strong>
+          <p>Upload this folder to an HTTPS server. Open the URL on Android Chrome or iPhone Safari. Android can open the AR mode from the 3D viewer. iPhone will show the 3D preview in this prototype unless USDZ files are added.</p>
+        </div>
+      </section>
+
+      <section class="smart-strip" id="how-it-works">
+        <article>
+          <span>01</span>
+          <h2>Scan QR</h2>
+          <p>Customer opens the restaurant menu directly in browser.</p>
+        </article>
+        <article>
+          <span>02</span>
+          <h2>Preview dish</h2>
+          <p>Dish appears as a 3D/visual card with key decision data.</p>
+        </article>
+        <article>
+          <span>03</span>
+          <h2>Order smarter</h2>
+          <p>Customer checks allergy, portion, spice, and pairing suggestions.</p>
+        </article>
+      </section>
+
+      <section class="toolbar" aria-label="Menu tools">
+        <div>
+          <span class="eyebrow">Demo restaurant</span>
+          <h2>Urban Tandoor Menu</h2>
+        </div>
+        <div class="toolbar-actions">
+          <label class="search-box">
+            <span>Search</span>
+            <input id="searchInput" type="search" placeholder="Paneer, pasta, biryani..." autocomplete="off" />
+          </label>
+          <select id="categoryFilter" aria-label="Filter dishes by category">
+            <option value="all">All categories</option>
+            <option value="starter">Starters</option>
+            <option value="main">Main course</option>
+            <option value="rice">Rice</option>
+            <option value="dessert">Dessert</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="profile-panel" id="profilePanel" hidden>
+        <div>
+          <h3>Your food preference / allergy profile</h3>
+          <p>Select items to see smart warnings on each dish.</p>
+        </div>
+        <div class="profile-chips" id="profileChips"></div>
+      </section>
+
+      <section id="menu" class="menu-grid" aria-live="polite"></section>
+
+      <section class="cart-panel" id="cartPanel" hidden>
+        <div>
+          <h2>Table cart</h2>
+          <p id="cartSummary">No items added yet.</p>
+        </div>
+        <button type="button" class="primary-btn small" id="clearCartBtn">Clear cart</button>
+      </section>
+    </main>
+  </div>
+
+  <dialog class="dish-dialog" id="dishDialog" aria-labelledby="dishTitle">
+    <button class="close-dialog" id="closeDialogBtn" type="button" aria-label="Close preview">×</button>
+    <div class="dialog-grid">
+      <div class="model-area">
+        <model-viewer
+          id="dishModel"
+          camera-controls
+          auto-rotate
+          shadow-intensity="1"
+          exposure="1.1"
+          ar
+          ar-modes="webxr scene-viewer quick-look"
+          interaction-prompt="auto"
+          alt="3D dish preview">
+          <button slot="ar-button" class="ar-cta">View in AR</button>
+        </model-viewer>
+        <p class="ar-note">Tip: On Android Chrome, tap “View in AR” after opening this page over HTTPS.</p>
+      </div>
+      <div class="dish-detail">
+        <span class="category-pill" id="dishCategory"></span>
+        <h2 id="dishTitle"></h2>
+        <p id="dishDescription"></p>
+
+        <div class="detail-stats" id="dishStats"></div>
+
+        <div class="warning-box" id="warningBox"></div>
+
+        <div class="info-block">
+          <h3>Ingredients</h3>
+          <p id="dishIngredients"></p>
+        </div>
+
+        <div class="info-block">
+          <h3>Best with</h3>
+          <div class="pairing-list" id="pairingList"></div>
+        </div>
+
+        <div class="dialog-actions">
+          <button class="primary-btn" id="addToCartBtn" type="button">Add to table cart</button>
+          <button class="secondary-btn" id="compareBtn" type="button">Compare dish</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="compare-dialog" id="compareDialog" aria-labelledby="compareTitle">
+    <button class="close-dialog" id="closeCompareBtn" type="button" aria-label="Close comparison">×</button>
+    <h2 id="compareTitle">Dish comparison</h2>
+    <p class="muted">Compare selected dish with another popular item.</p>
+    <div class="compare-table" id="compareTable"></div>
+  </dialog>
+
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
